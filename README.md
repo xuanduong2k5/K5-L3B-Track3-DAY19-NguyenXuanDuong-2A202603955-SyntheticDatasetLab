@@ -1,36 +1,57 @@
-# LAB 19 · Dataset từ environment của bạn
+# LAB 19 — Dataset subset-sum có verifier
 
-**Dựng một environment nhỏ có verifier, rồi dùng nó để sinh và lọc một dataset của riêng bạn.**
+- **Nhóm:** NguyenXuanDuong · **Lớp:** L3B · **MSSV:** 2A202603955
+- **Thành viên:** Nguyễn Xuân Dương (environment, verifier, sinh/lọc dataset)
+- **Nơi nộp:** repository này
 
-Đề tài, công cụ, model, ngôn ngữ, cách làm: bạn chọn. Không có starter pack, không có bước bắt buộc.
-Nhóm 1–3 người · 105 phút trong buổi · nộp 12:45–13:00.
+## Task và environment
 
-![Task, environment, model, verifier, dataset; thử lừa verifier trước](assets/lab19-loop.svg)
+Mỗi task đưa ra danh sách số nguyên dương và một `target`. Hãy trả về các chỉ số
+khác nhau sao cho tổng các số ở những chỉ số đó bằng `target`. `reset(seed)` tạo
+task tái lập được và luôn có ít nhất một nghiệm; action là câu trả lời gồm các
+chỉ số; `step(task, action)` trả kết quả verifier. `verify(task, answer)` trả
+`PASS` hoặc `FAIL` kèm lý do. Task công khai chỉ có số và target, không có nghiệm
+tham chiếu.
 
-## Hai phần
+## Verifier và thử lừa
 
-1. **Environment.** Một chỗ để model làm việc, và code biết thế nào là đúng.
-   Tự hỏi: code chấm được không? Model có lúc đúng lúc sai không? Lừa được verifier không?
-2. **Dataset.** Cho model chạy trong đó nhiều lần, giữ những gì verifier chấp nhận.
+Verifier yêu cầu câu trả lời là danh sách chỉ số nguyên (không nhận `bool`), mọi
+chỉ số phải hợp lệ và không lặp, và tổng phải bằng target. Đã thử exploit gửi
+cùng một chỉ số hai lần: verifier trả `FAIL: duplicate indices`, kể cả khi cộng
+lặp lại chỉ số đó có thể tạo đúng target. Bản cài đặt kiểm tra trùng trước khi
+tính tổng; không phát hiện exploit còn lại trong các ca đã thử. Đây không phải
+chứng minh verifier không thể bị lách.
 
-![Nhiều lượt chạy qua verifier; giữ một phần, phần bị loại có lý do](assets/lab19-funnel.svg)
+## Sinh, chấm và lọc
 
-### Vì sao chọn độ khó ở giữa
+```powershell
+python lab.py --seeds 24 --output-dir dataset
+```
 
-Task mà model luôn đúng hoặc luôn sai cho cùng một kết quả ở mọi lượt, nên verifier không phân biệt được gì.
-Hình dưới tính tỉ lệ task có cả PASS lẫn FAIL theo pass rate *p* và số lượt *k*: `1 − pᵏ − (1 − p)ᵏ`.
+Mỗi seed tạo 6 câu trả lời từ các policy heuristic/đối kháng, không gọi model
+LLM. Policy `reference` dùng nghiệm tham chiếu chỉ ở bước sinh; nghiệm này không
+có trong task công khai. `dataset/accepted.jsonl` chỉ có kết quả PASS;
+`dataset/rejected.jsonl` giữ các kết quả FAIL cùng lý do. Lần chạy thực tế với
+cấu hình trên: **144 lượt được chấm; 42 PASS (giữ); 102 FAIL (loại)**.
 
-![Tỉ lệ task có cả PASS lẫn FAIL theo pass rate và số lượt](assets/lab19-passrate.svg)
+Ví dụ bị loại: `seed-0-greedy_ascending` có tổng 14 thay vì 18;
+`seed-0-greedy_descending` có tổng 17 thay vì 18; `seed-0-duplicate_index_attack`
+bị từ chối vì chỉ số trùng. Toàn bộ mẫu và lý do nằm trong file JSONL để kiểm
+tra. Lệnh trên tái tạo cả hai file và in số đếm.
 
-## Nộp ba thứ, kể cả những gì không chạy
+## Kiểm tra
 
-![Ba thứ cần nộp: code, dataset, README](assets/lab19-deliverables.svg)
+```powershell
+python -m unittest discover -s tests -v
+python lab.py --seeds 24 --output-dir dataset
+```
 
-Miễn phí, máy chấm được, đo trung thực. Không cộng điểm cho dataset lớn. Cách chấm: [RUBRIC.md](RUBRIC.md).
+AI coding assistant (Copilot) được dùng để hỗ trợ triển khai và kiểm tra.
 
-## Guide tương tác
+## Giới hạn
 
-Mở [`guide/index.html`](guide/index.html) trong trình duyệt (chạy offline): định hướng hai phần, vài trang
-"hiểu thêm" có tương tác, công cụ, cách nộp, **24 tài liệu đọc thêm** và hỏi đáp.
-
-[![Guide tương tác LAB 19](assets/guide-preview.png)](guide/index.html)
+Đây là bài toán tổng tập con nhỏ, số dương, được sinh nhân tạo; chưa đại diện cho
+ngôn ngữ tự nhiên hay tác vụ thực tế, chưa đo hiệu năng của LLM, và số task/tham
+số còn ít. Các heuristic minh hoạ sinh câu trả lời chứ không thay thế model.
+Dataset chỉ nên dùng để thử pipeline/verifier; không nên coi các mẫu hiện có là
+benchmark hay dữ liệu huấn luyện có chất lượng.

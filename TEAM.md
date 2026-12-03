@@ -6,10 +6,10 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 
 ## Thông tin nhóm
 
-- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng):
-- Lớp: `L3A` / `L3B`
-- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được):
-- Task nhóm chọn:
+- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng): `NguyenXuanDuong`
+- Lớp: `L3B`
+- Nơi nộp: repository này
+- Task nhóm chọn: subset-sum có verifier
 
 ## Thành viên
 
@@ -23,7 +23,7 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
-|   1 |           |      |     |
+|   1 | Nguyễn Xuân Dương | 2A202603955 | Environment, verifier, sinh/lọc dataset và README |
 |   2 |           |      |     |
 |   3 |           |      |     |
 
@@ -31,16 +31,23 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi tiêu đề thành họ tên không dấu và MSSV, ví dụ `## NguyenVanAn-20241234`).
 
-## HoVaTen-MSSV
+## NguyenXuanDuong-2A202603955
 
 ### Phần việc phụ trách
 
-Phần 1 (environment, verifier) hay phần 2 (sinh, chấm, lọc), và file nào.
+Toàn bộ lab: environment/verifier trong `lab.py`; sinh và lọc dataset vào
+`dataset/accepted.jsonl` và `dataset/rejected.jsonl`; hướng dẫn và giới hạn trong
+`README.md`; kiểm thử trong `tests/test_lab.py`.
 
 ### Đóng góp cụ thể
 
-Task làm gì và verifier kiểm điều kiện nào. Ca đã thử lừa: verifier chấm gì, vá thế nào nếu lách được. Nếu phụ trách dataset: sinh bao nhiêu, giữ bao nhiêu, vì sao loại. Nếu dùng AI coding assistant, ghi một dòng ở đây và trong README.
+Task subset-sum yêu cầu các chỉ số khác nhau có tổng đúng target. Verifier kiểm
+kiểu dữ liệu, chỉ số trùng/ngoài phạm vi và tổng; thử lừa bằng cách lặp chỉ số
+thì bị từ chối. Dataset dùng 24 seed × 6 policy, không gọi LLM: 144 lượt, 42
+giữ và 102 loại; mỗi mẫu loại có lý do. Có dùng Copilot để hỗ trợ triển khai.
 
 ### Bằng chứng
 
-Đường dẫn file hoặc mã commit. Một lệnh hoặc một lần chạy người khác tính lại được (số sinh, số giữ, số loại). Phần chưa chạy: ghi đúng tình trạng trong mục này và trong README.
+Chạy `python -m unittest discover -s tests -v` và
+`python lab.py --seeds 24 --output-dir dataset` để kiểm tra và tính lại số lượt.
+Policy là heuristic tổng hợp, không phải kết quả chạy LLM.
